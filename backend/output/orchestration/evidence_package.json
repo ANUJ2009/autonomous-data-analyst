@@ -1,0 +1,501 @@
+{
+  "generated_at": "2026-09-12T20:14:24.347913Z",
+  "planner_version": "1.0",
+  "dataset": {
+    "rows": 10,
+    "columns": 10,
+    "date_columns": [
+      "order_date"
+    ],
+    "numeric_columns": [
+      "quantity",
+      "revenue",
+      "cost",
+      "discount"
+    ],
+    "categorical_columns": [
+      "product",
+      "category",
+      "region"
+    ],
+    "identifier_columns": [
+      "order_id",
+      "customer_id"
+    ]
+  },
+  "semantic_roles": {
+    "revenue": [
+      "revenue"
+    ],
+    "cost": [
+      "cost"
+    ],
+    "profit": [],
+    "discount": [
+      "discount"
+    ],
+    "quantity": [
+      "quantity"
+    ],
+    "other_metrics": []
+  },
+  "plan_summary": {
+    "total_tasks": 18,
+    "completed_tasks": 18,
+    "failed_tasks": 0
+  },
+  "execution_results": [
+    {
+      "task_id": 1,
+      "status": "completed",
+      "started_at": "2026-09-12T20:14:22.267522Z",
+      "tool": "eda",
+      "question": "How has revenue changed over time?",
+      "priority": "high",
+      "variables": {
+        "date": "order_date",
+        "metric": "revenue"
+      },
+      "evidence": {
+        "task_type": "trend_analysis",
+        "result": {
+          "periods": {
+            "2026-01": {
+              "count": 5,
+              "sum": 325000.0,
+              "mean": 65000.0
+            },
+            "2026-02": {
+              "count": 5,
+              "sum": 375000.0,
+              "mean": 75000.0
+            }
+          },
+          "overall_growth_percentage": 15.38
+        }
+      }
+    },
+    {
+      "task_id": 2,
+      "status": "completed",
+      "started_at": "2026-09-12T20:14:22.376321Z",
+      "tool": "eda",
+      "question": "Which product groups contribute most to revenue?",
+      "priority": "high",
+      "variables": {
+        "dimension": "product",
+        "metric": "revenue"
+      },
+      "evidence": {
+        "task_type": "group_analysis",
+        "result": {
+          "Laptop": {
+            "count": 3,
+            "mean": 100000.0,
+            "sum": 300000.0
+          },
+          "Phone": {
+            "count": 3,
+            "mean": 90000.0,
+            "sum": 270000.0
+          },
+          "Desk": {
+            "count": 2,
+            "mean": 45000.0,
+            "sum": 90000.0
+          },
+          "Chair": {
+            "count": 2,
+            "mean": 20000.0,
+            "sum": 40000.0
+          }
+        }
+      }
+    },
+    {
+      "task_id": 3,
+      "status": "completed",
+      "started_at": "2026-09-12T20:14:22.426419Z",
+      "tool": "statistics",
+      "question": "What is the relationship between cost and revenue?",
+      "priority": "high",
+      "variables": {
+        "x": "cost",
+        "y": "revenue"
+      },
+      "evidence": {
+        "task_type": "correlation_and_regression",
+        "correlation": {
+          "test": "Pearson correlation",
+          "variable_x": "cost",
+          "variable_y": "revenue",
+          "n": 10,
+          "coefficient": 0.996258,
+          "p_value": 0.0,
+          "significant_at_0_05": true,
+          "confidence_interval": {
+            "correlation": 0.996258,
+            "confidence_level": 0.95,
+            "lower": 0.983639,
+            "upper": 0.999148
+          },
+          "interpretation": "The variables show a very strong positive relationship.",
+          "statistical_interpretation": "Very strong statistical evidence against the null hypothesis."
+        },
+        "regression": {
+          "test": "Simple linear regression",
+          "predictor": "cost",
+          "target": "revenue",
+          "n": 10,
+          "intercept": 5192.556216,
+          "slope": 1.234428,
+          "r_squared": 0.99253,
+          "direction": "positive"
+        }
+      }
+    },
+    {
+      "task_id": 4,
+      "status": "completed",
+      "started_at": "2026-09-12T20:14:22.445735Z",
+      "tool": "statistics",
+      "question": "Is discount associated with revenue, and how strong is the relationship?",
+      "priority": "high",
+      "variables": {
+        "x": "discount",
+        "y": "revenue"
+      },
+      "evidence": {
+        "task_type": "correlation_and_regression",
+        "correlation": {
+          "test": "Pearson correlation",
+          "variable_x": "discount",
+          "variable_y": "revenue",
+          "n": 10,
+          "coefficient": 0.691999,
+          "p_value": 0.026605,
+          "significant_at_0_05": true,
+          "confidence_interval": {
+            "correlation": 0.691999,
+            "confidence_level": 0.95,
+            "lower": 0.110531,
+            "upper": 0.920544
+          },
+          "interpretation": "The variables show a strong positive relationship.",
+          "statistical_interpretation": "Statistically significant at the 5% level."
+        },
+        "regression": {
+          "test": "Simple linear regression",
+          "predictor": "discount",
+          "target": "revenue",
+          "n": 10,
+          "intercept": 34444.444444,
+          "slope": 444444.444444,
+          "r_squared": 0.478863,
+          "direction": "positive"
+        }
+      }
+    },
+    {
+      "task_id": 5,
+      "status": "completed",
+      "started_at": "2026-09-12T20:14:22.450269Z",
+      "tool": "visualization",
+      "question": "How does quantity differ across product?",
+      "priority": "medium",
+      "variables": {
+        "dimension": "product",
+        "metric": "quantity"
+      },
+      "evidence": {
+        "task_type": "category_comparison",
+        "chart_spec": {
+          "chart_type": "bar",
+          "x": "product",
+          "y": "quantity",
+          "reason": "Planner requested category comparison."
+        },
+        "chart_path": "output/orchestration\\task_5_chart.html"
+      }
+    },
+    {
+      "task_id": 6,
+      "status": "completed",
+      "started_at": "2026-09-12T20:14:22.822993Z",
+      "tool": "visualization",
+      "question": "How does revenue differ across product?",
+      "priority": "medium",
+      "variables": {
+        "dimension": "product",
+        "metric": "revenue"
+      },
+      "evidence": {
+        "task_type": "category_comparison",
+        "chart_spec": {
+          "chart_type": "bar",
+          "x": "product",
+          "y": "revenue",
+          "reason": "Planner requested category comparison."
+        },
+        "chart_path": "output/orchestration\\task_6_chart.html"
+      }
+    },
+    {
+      "task_id": 7,
+      "status": "completed",
+      "started_at": "2026-09-12T20:14:22.877028Z",
+      "tool": "visualization",
+      "question": "How does cost differ across product?",
+      "priority": "medium",
+      "variables": {
+        "dimension": "product",
+        "metric": "cost"
+      },
+      "evidence": {
+        "task_type": "category_comparison",
+        "chart_spec": {
+          "chart_type": "bar",
+          "x": "product",
+          "y": "cost",
+          "reason": "Planner requested category comparison."
+        },
+        "chart_path": "output/orchestration\\task_7_chart.html"
+      }
+    },
+    {
+      "task_id": 8,
+      "status": "completed",
+      "started_at": "2026-09-12T20:14:22.933798Z",
+      "tool": "visualization",
+      "question": "How does quantity differ across category?",
+      "priority": "medium",
+      "variables": {
+        "dimension": "category",
+        "metric": "quantity"
+      },
+      "evidence": {
+        "task_type": "category_comparison",
+        "chart_spec": {
+          "chart_type": "bar",
+          "x": "category",
+          "y": "quantity",
+          "reason": "Planner requested category comparison."
+        },
+        "chart_path": "output/orchestration\\task_8_chart.html"
+      }
+    },
+    {
+      "task_id": 9,
+      "status": "completed",
+      "started_at": "2026-09-12T20:14:22.994386Z",
+      "tool": "visualization",
+      "question": "How does revenue differ across category?",
+      "priority": "medium",
+      "variables": {
+        "dimension": "category",
+        "metric": "revenue"
+      },
+      "evidence": {
+        "task_type": "category_comparison",
+        "chart_spec": {
+          "chart_type": "bar",
+          "x": "category",
+          "y": "revenue",
+          "reason": "Planner requested category comparison."
+        },
+        "chart_path": "output/orchestration\\task_9_chart.html"
+      }
+    },
+    {
+      "task_id": 10,
+      "status": "completed",
+      "started_at": "2026-09-12T20:14:23.089171Z",
+      "tool": "visualization",
+      "question": "How does cost differ across category?",
+      "priority": "medium",
+      "variables": {
+        "dimension": "category",
+        "metric": "cost"
+      },
+      "evidence": {
+        "task_type": "category_comparison",
+        "chart_spec": {
+          "chart_type": "bar",
+          "x": "category",
+          "y": "cost",
+          "reason": "Planner requested category comparison."
+        },
+        "chart_path": "output/orchestration\\task_10_chart.html"
+      }
+    },
+    {
+      "task_id": 11,
+      "status": "completed",
+      "started_at": "2026-09-12T20:14:23.150941Z",
+      "tool": "visualization",
+      "question": "How does quantity differ across region?",
+      "priority": "medium",
+      "variables": {
+        "dimension": "region",
+        "metric": "quantity"
+      },
+      "evidence": {
+        "task_type": "category_comparison",
+        "chart_spec": {
+          "chart_type": "bar",
+          "x": "region",
+          "y": "quantity",
+          "reason": "Planner requested category comparison."
+        },
+        "chart_path": "output/orchestration\\task_11_chart.html"
+      }
+    },
+    {
+      "task_id": 12,
+      "status": "completed",
+      "started_at": "2026-09-12T20:14:23.204397Z",
+      "tool": "visualization",
+      "question": "How does revenue differ across region?",
+      "priority": "medium",
+      "variables": {
+        "dimension": "region",
+        "metric": "revenue"
+      },
+      "evidence": {
+        "task_type": "category_comparison",
+        "chart_spec": {
+          "chart_type": "bar",
+          "x": "region",
+          "y": "revenue",
+          "reason": "Planner requested category comparison."
+        },
+        "chart_path": "output/orchestration\\task_12_chart.html"
+      }
+    },
+    {
+      "task_id": 13,
+      "status": "completed",
+      "started_at": "2026-09-12T20:14:23.256705Z",
+      "tool": "visualization",
+      "question": "How does cost differ across region?",
+      "priority": "medium",
+      "variables": {
+        "dimension": "region",
+        "metric": "cost"
+      },
+      "evidence": {
+        "task_type": "category_comparison",
+        "chart_spec": {
+          "chart_type": "bar",
+          "x": "region",
+          "y": "cost",
+          "reason": "Planner requested category comparison."
+        },
+        "chart_path": "output/orchestration\\task_13_chart.html"
+      }
+    },
+    {
+      "task_id": 14,
+      "status": "completed",
+      "started_at": "2026-09-12T20:14:23.314453Z",
+      "tool": "visualization",
+      "question": "Visualize the relationship between quantity and revenue.",
+      "priority": "medium",
+      "variables": {
+        "x": "quantity",
+        "y": "revenue"
+      },
+      "evidence": {
+        "task_type": "relationship",
+        "chart_spec": {
+          "chart_type": "scatter",
+          "x": "quantity",
+          "y": "revenue",
+          "reason": "Planner requested numeric relationship analysis."
+        },
+        "chart_path": "output/orchestration\\task_14_chart.html"
+      }
+    },
+    {
+      "task_id": 15,
+      "status": "completed",
+      "started_at": "2026-09-12T20:14:24.155105Z",
+      "tool": "visualization",
+      "question": "What does the distribution of quantity look like?",
+      "priority": "medium",
+      "variables": {
+        "metric": "quantity"
+      },
+      "evidence": {
+        "task_type": "distribution",
+        "chart_spec": {
+          "chart_type": "histogram",
+          "x": "quantity",
+          "y": null,
+          "reason": "Planner requested distribution analysis."
+        },
+        "chart_path": "output/orchestration\\task_15_chart.html"
+      }
+    },
+    {
+      "task_id": 16,
+      "status": "completed",
+      "started_at": "2026-09-12T20:14:24.231747Z",
+      "tool": "visualization",
+      "question": "What does the distribution of revenue look like?",
+      "priority": "medium",
+      "variables": {
+        "metric": "revenue"
+      },
+      "evidence": {
+        "task_type": "distribution",
+        "chart_spec": {
+          "chart_type": "histogram",
+          "x": "revenue",
+          "y": null,
+          "reason": "Planner requested distribution analysis."
+        },
+        "chart_path": "output/orchestration\\task_16_chart.html"
+      }
+    },
+    {
+      "task_id": 17,
+      "status": "completed",
+      "started_at": "2026-09-12T20:14:24.285736Z",
+      "tool": "visualization",
+      "question": "What does the distribution of cost look like?",
+      "priority": "medium",
+      "variables": {
+        "metric": "cost"
+      },
+      "evidence": {
+        "task_type": "distribution",
+        "chart_spec": {
+          "chart_type": "histogram",
+          "x": "cost",
+          "y": null,
+          "reason": "Planner requested distribution analysis."
+        },
+        "chart_path": "output/orchestration\\task_17_chart.html"
+      }
+    },
+    {
+      "task_id": 18,
+      "status": "completed",
+      "started_at": "2026-09-12T20:14:24.344655Z",
+      "tool": "quality",
+      "question": "Are there data-quality issues that could affect the analysis?",
+      "priority": "high",
+      "variables": {},
+      "evidence": {
+        "task_type": "quality_check",
+        "result": {
+          "rows": 10,
+          "columns": 10,
+          "missing_cells": 0,
+          "duplicate_rows": 0
+        }
+      }
+    }
+  ]
+}

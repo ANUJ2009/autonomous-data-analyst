@@ -1,0 +1,73 @@
+{
+  "audit_id": "fa_46602f11fa109be3",
+  "created_at": "2026-09-14T20:18:55.628743+00:00",
+  "source_ids": [
+    "src_a",
+    "src_b"
+  ],
+  "joins": [
+    {
+      "left_source_id": "src_a",
+      "right_source_id": "src_b",
+      "left_key": "category",
+      "right_key": "category",
+      "how": "left"
+    }
+  ],
+  "fusion_run_id": "run69",
+  "decision": "review_required",
+  "controls": [
+    {
+      "control": "integrity_gate",
+      "status": "PASS",
+      "detail": "Integrity severity: critical"
+    },
+    {
+      "control": "safe_aggregation_plan",
+      "status": "PASS",
+      "detail": "Pre-aggregation proposals: 1"
+    },
+    {
+      "control": "post_fusion_validation",
+      "status": "PASS",
+      "detail": "Validation status: validated; failures=0; warnings=1"
+    },
+    {
+      "control": "external_side_effects",
+      "status": "PASS",
+      "detail": "Audit generation performs no external side effects."
+    }
+  ],
+  "integrity": {
+    "severity": "critical",
+    "safe_for_direct_metric_aggregation": false,
+    "final_rows": 52,
+    "metric_risk_count": 1
+  },
+  "aggregation": {
+    "severity": "critical",
+    "proposal_count": 1,
+    "proposals": [
+      {
+        "source_name": "sales",
+        "group_by": [
+          "category"
+        ],
+        "metrics": [
+          "revenue"
+        ]
+      }
+    ]
+  },
+  "post_validation": {
+    "status": "validated",
+    "failed_checks": 0,
+    "warning_checks": 1,
+    "severity": "critical"
+  },
+  "guardrails": [
+    "No source data is mutated by this audit.",
+    "A review-required decision must not be interpreted as permission to aggregate duplicated metrics.",
+    "Correlation, joins, and observed movement do not establish causality."
+  ]
+}

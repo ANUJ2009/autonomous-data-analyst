@@ -1,0 +1,286 @@
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+from typing import Any
+
+import pandas as pd
+import plotly.express as px
+
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except Exception:
+    pass
+
+from app.question.question_service import answer_complex_question, _write_chart
+
+PLAN_SCHEMA: dict[str, Any] = {
+    "type": "OBJECT",
+    "properties": {
+        "operation": {"type": "STRING", "enum": ["aggregate", "ranking", "grouped_aggregate", "trend", "quarter_decline_by_segment", "comparison", "relationship", "unsupported"]},
+        "metric": {"type": "STRING", "description": "Exact numeric dataset column name, or empty string."},
+        "dimension": {"type": "STRING", "description": "Exact categorical dataset column name, or empty string."},
+        "date_column": {"type": "STRING", "description": "Exact date/time dataset column name, or empty string."},
+        "aggregation": {"type": "STRING", "enum": ["sum", "mean", "count", "min", "max"]},
+        "time_grain": {"type": "STRING", "enum": ["day", "week", "month", "quarter", "year", "none"]},
+        "direction": {"type": "STRING", "enum": ["increase", "decrease", "either", "none"]},
+        "clarification": {"type": "STRING"},
+    },
+    "required": ["operation", "metric", "dimension", "date_column", "aggregation", "time_grain", "direction", "clarification"],
+}
+
+
+def _gemini_enabled() -> bool:
+    return os.getenv("GEMINI_ENABLED", "true").strip().lower() not in {"0", "false", "no", "off"} and bool(os.getenv("GEMINI_API_KEY"))
+
+
+def _schema_context(df: pd.DataFrame) -> list[dict[str, str]]:
+    result = []
+    for col in df.columns:
+        series = df[col]
+        result.append({"name": str(col), "dtype": str(series.dtype)})
+    return result
+
+
+def create_gemini_plan(question: str, df: pd.DataFrame) -> dict[str, Any] | None:
+    """Ask Gemini to map language to a constrained plan; never send dataset rows."""
+    if not _gemini_enabled():
+        return None
+    try:
+        from google import genai
+        from google.genai import types
+
+        client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+        prompt = (
+            "You are the query-understanding layer of a data analyst. Return only a valid plan matching the supplied JSON schema. "
+            "Use exact column names from the supplied dataset schema. Never invent columns. "
+            "For a request about revenue decline by segment across quarters, choose quarter_decline_by_segment, "
+            "the exact revenue metric, segment dimension, and date column, aggregation=sum, time_grain=quarter, direction=decrease. "
+            "If a required column cannot be mapped, choose unsupported and explain what is missing in clarification. "
+            "Do not calculate values; a deterministic Python engine will execute the plan.\n\n"
+            f"Question: {question}\nDataset schema: {json.dumps(_schema_context(df), ensure_ascii=False)}"
+        )
+        response = client.models.generate_content(
+            model=os.getenv("GEMINI_MODEL", "gemini-3.8-flash"),
+            contents=prompt,
+            config=types.GenerateContentConfig(
+                response_mime_type="application/json",
+                response_json_schema=PLAN_SCHEMA,
+                temperature=0.1,
+                max_output_tokens=700,
+            ),
+        )
+        raw = getattr(response, "text", None)
+        if not raw:
+            return None
+        plan = json.loads(raw)
+        return validate_plan(plan, df)
+    except Exception:
+        # Gemini is an optional query interpreter. Its outage must not break the existing app.
+        return None
+    finally:
+        try:
+            client.close()  # type: ignore[possibly-undefined]
+        except Exception:
+            pass
+
+
+def validate_plan(plan: dict[str, Any], df: pd.DataFrame) -> dict[str, Any] | None:
+    if not isinstance(plan, dict):
+        return None
+    allowed_ops = {"aggregate", "ranking", "grouped_aggregate", "trend", "quarter_decline_by_segment", "comparison", "relationship", "unsupported"}
+    op = plan.get("operation")
+    if op not in allowed_ops:
+        return None
+    for key in ("metric", "dimension", "date_column"):
+        value = plan.get(key, "")
+        if not isinstance(value, str):
+            return None
+        if value and value not in df.columns:
+            return None
+    metric = plan.get("metric", "")
+    dimension = plan.get("dimension", "")
+    date_col = plan.get("date_column", "")
+    if op in {"aggregate", "ranking", "grouped_aggregate", "trend", "quarter_decline_by_segment"} and (not metric or metric not in df.columns):
+        return None
+    if op in {"ranking", "grouped_aggregate", "quarter_decline_by_segment"} and (not dimension or dimension not in df.columns):
+        return None
+    if op in {"trend", "quarter_decline_by_segment"} and (not date_col or date_col not in df.columns):
+        return None
+    if op == "quarter_decline_by_segment" and (plan.get("time_grain") != "quarter" or plan.get("direction") not in {"decrease", "either"}):
+        return None
+    return plan
+
+
+def _quarter_decline(df: pd.DataFrame, plan: dict[str, Any], run_id: str, output_root: Path) -> dict[str, Any]:
+    metric, dimension, date_col = plan["metric"], plan["dimension"], plan["date_column"]
+    work = df[[metric, dimension, date_col]].copy()
+    work[metric] = pd.to_numeric(work[metric], errors="coerce")
+    work[date_col] = pd.to_datetime(work[date_col], errors="coerce", format="mixed")
+    work = work.dropna(subset=[metric, dimension, date_col])
+    if work.empty:
+        raise ValueError("There are no valid date, segment and metric values to calculate quarterly revenue movement.")
+    work["_year"] = work[date_col].dt.year
+    work["_quarter"] = work[date_col].dt.quarter
+    work["_period_key"] = work["_year"] * 4 + work["_quarter"]
+    work["quarter"] = "Q" + work["_quarter"].astype(str) + " " + work["_year"].astype(str)
+    grouped = (work.groupby([dimension, "_period_key", "quarter"], dropna=False)[metric]
+              .sum().reset_index().sort_values("_period_key"))
+    grouped["previous_value"] = grouped.groupby(dimension)[metric].shift(1)
+    grouped["change"] = grouped[metric] - grouped["previous_value"]
+    grouped["change_percent"] = grouped.apply(
+        lambda row: (row["change"] / abs(row["previous_value"]) * 100)
+        if pd.notna(row["previous_value"]) and row["previous_value"] != 0 else None, axis=1
+    )
+    changes = grouped.dropna(subset=["previous_value"]).copy()
+    if changes.empty:
+        raise ValueError("At least two quarters are required for quarter-over-quarter comparison.")
+    declines = changes[changes["change"] < 0].sort_values("change_percent", ascending=True)
+    worst = declines.iloc[0] if not declines.empty else None
+    quarter_rows = [
+        {"segment": str(row[dimension]), "quarter": str(row["quarter"]), "value": float(row[metric]),
+         "previous_value": float(row["previous_value"]) if pd.notna(row["previous_value"]) else None,
+         "change": float(row["change"]) if pd.notna(row["change"]) else None,
+         "change_percent": float(row["change_percent"]) if pd.notna(row["change_percent"]) else None}
+        for _, row in grouped.iterrows()
+    ]
+    if worst is not None:
+        answer = (f"{worst[dimension]} had the largest quarter-over-quarter {metric} decline: "
+                  f"{abs(float(worst['change_percent'])):.2f}% from {worst['previous_value']:,.2f} "
+                  f"in the previous quarter to {worst[metric]:,.2f} in {worst['quarter']}.")
+    else:
+        answer = f"No quarter-over-quarter {metric} declines were found across the available {dimension} groups."
+    # A single animated line chart compares all segments across the available quarters.
+    chart_frame = grouped[[dimension, "quarter", metric]].copy()
+    fig = px.line(chart_frame, x="quarter", y=metric, color=dimension, markers=True,
+                  title=f"Quarterly {metric} by {dimension}")
+    chart_dir = output_root / "questions"
+    chart_dir.mkdir(parents=True, exist_ok=True)
+    from app.visualization.chart_export import write_animated_chart
+    chart_path = chart_dir / f"question_quarterly_{len(list(chart_dir.glob('question_*.html'))) + 1}.html"
+    write_animated_chart(fig, chart_path)
+    chart_url = f"/outputs/runs/{run_id}/questions/{chart_path.name}"
+    return {
+        "question": "", "intent": "quarterly_segment_decline", "answer": answer,
+        "grounded": True,
+        "evidence": {"metric": metric, "dimension": dimension, "date_column": date_col,
+                     "period": "quarter", "largest_decline": None if worst is None else {
+                         "segment": str(worst[dimension]), "quarter": str(worst["quarter"]),
+                         "change": float(worst["change"]), "change_percent": float(worst["change_percent"]),
+                         "previous_value": float(worst["previous_value"]), "current_value": float(worst[metric])},
+                     "quarterly_values": quarter_rows},
+        "chart": {"url": chart_url, "title": f"Quarterly {metric} by {dimension}", "type": "line"},
+        "note": "Quarterly totals and changes are calculated from the active dataset. A decline is an observed movement, not proof of its cause.",
+        "plan": [{"step": 1, "question": "Map metric, segment and date columns", "intent": "schema_mapping", "status": "completed"},
+                 {"step": 2, "question": "Aggregate the metric by segment and quarter", "intent": "quarterly_aggregation", "status": "completed"},
+                 {"step": 3, "question": "Calculate quarter-over-quarter changes and rank declines", "intent": "decline_detection", "status": "completed"}],
+    }
+
+
+def _execute_plan(question: str, plan: dict[str, Any], df: pd.DataFrame, run_id: str, output_root: Path) -> dict[str, Any]:
+    op = plan["operation"]
+    if op == "unsupported":
+        raise ValueError(plan.get("clarification") or "I couldn't map the question to the available dataset columns.")
+    if op == "quarter_decline_by_segment":
+        result = _quarter_decline(df, plan, run_id, output_root)
+    else:
+        metric = plan.get("metric", "")
+        dimension = plan.get("dimension", "")
+        date_col = plan.get("date_column", "")
+        if op == "aggregate":
+            routed_question = f"What is the {plan.get('aggregation', 'sum')} {metric}?"
+        elif op == "ranking":
+            routed_question = f"Which {dimension} has the {'lowest' if plan.get('direction') == 'decrease' else 'highest'} {metric}?"
+        elif op == "grouped_aggregate":
+            routed_question = f"What is the total {metric} by {dimension}?"
+        elif op == "trend":
+            routed_question = f"Show the {metric} trend over time using {date_col}."
+        elif op == "comparison":
+            routed_question = f"Compare {metric} by {dimension}."
+        else:
+            routed_question = question
+        result = answer_complex_question(df, routed_question, run_id, output_root)
+    result["question"] = question
+    result["ai_assistance"] = {"planner": "Gemini", "execution": "deterministic_python", "grounding": "active_dataset"}
+    return result
+
+
+
+def add_grounded_explanation(question: str, result: dict[str, Any]) -> None:
+    """Generate a concise explanation from computed evidence only; never alter numeric answers."""
+    if not _gemini_enabled() or not result.get("grounded"):
+        return
+    client = None
+    try:
+        from google import genai
+        from google.genai import types
+
+        client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+        schema = {
+            "type": "OBJECT",
+            "properties": {
+                "explanation": {"type": "STRING"},
+                "next_step": {"type": "STRING"},
+            },
+            "required": ["explanation", "next_step"],
+        }
+        evidence = result.get("evidence") or {}
+        # Bound payload size and exclude chart URLs / internal paths.
+        evidence_text = json.dumps(evidence, ensure_ascii=False, default=str)[:12000]
+        prompt = (
+            "Explain this data-analysis result to a business user in clear, concise language. "
+            "Use only the supplied computed answer and evidence. Do not invent numbers, causes, facts, or columns. "
+            "If the evidence only shows association or change, explicitly avoid causal claims. "
+            "Return a short explanation and one practical next step.\n"
+            f"Question: {question}\nComputed answer: {result.get('answer', '')}\nEvidence: {evidence_text}"
+        )
+        response = client.models.generate_content(
+            model=os.getenv("GEMINI_MODEL", "gemini-3.8-flash"),
+            contents=prompt,
+            config=types.GenerateContentConfig(response_mime_type="application/json", response_json_schema=schema,
+                                               temperature=0.2, max_output_tokens=350),
+        )
+        payload = json.loads(response.text or "{}")
+        explanation = payload.get("explanation")
+        next_step = payload.get("next_step")
+        if isinstance(explanation, str) and explanation.strip():
+            result["ai_explanation"] = explanation.strip()
+        if isinstance(next_step, str) and next_step.strip():
+            result["ai_next_step"] = next_step.strip()
+    except Exception:
+        # Keep the deterministic answer if explanation generation is unavailable.
+        return
+    finally:
+        if client is not None:
+            try:
+                client.close()
+            except Exception:
+                pass
+
+def answer_hybrid_question(df: pd.DataFrame, question: str, run_id: str, output_root: str | Path) -> dict[str, Any]:
+    """Gemini interprets; deterministic Python calculates. Existing engine remains fallback."""
+    root = Path(output_root)
+    plan = create_gemini_plan(question, df)
+    if plan is not None:
+        try:
+            result = _execute_plan(question, plan, df, run_id, root)
+            add_grounded_explanation(question, result)
+            return result
+        except ValueError as exc:
+            # A plan that cannot be safely executed falls back to the established engine.
+            fallback_error = str(exc)
+        except Exception:
+            fallback_error = ""
+    else:
+        fallback_error = ""
+    try:
+        result = answer_complex_question(df, question, run_id, root)
+        result["ai_assistance"] = {"planner": "existing_rule_engine", "execution": "deterministic_python",
+                                   "gemini_status": "not_configured_or_unavailable"}
+        return result
+    except ValueError as exc:
+        if fallback_error:
+            raise ValueError(f"Gemini's plan could not be executed ({fallback_error}); existing analysis engine also could not map the question: {exc}") from exc
+        raise

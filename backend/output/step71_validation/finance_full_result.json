@@ -1,0 +1,25 @@
+{
+  "dataset": "finance",
+  "run_id": "step71_finance",
+  "status": "completed",
+  "rows": 220,
+  "columns": 9,
+  "kpis": {
+    "revenue": null,
+    "profit": null,
+    "orders": 220,
+    "margin_percent": null,
+    "cost": null,
+    "quantity": null,
+    "sources": {
+      "revenue": null,
+      "cost": null,
+      "profit": null,
+      "orders": "distinct trade_id",
+      "quantity": null
+    }
+  },
+  "health_score": 73.2,
+  "insights": 2,
+  "charts": 3
+}

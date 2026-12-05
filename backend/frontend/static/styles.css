@@ -1,0 +1,11 @@
+.refresh-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.refresh-actions button{padding:10px 14px;border-radius:8px;border:1px solid #bbb;cursor:pointer}.refresh-actions input{max-width:100%}
+
+.relationship-graph{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:14px}
+.relationship-node{border:1px solid #dfe3f0;border-radius:14px;padding:16px;background:#fff;box-shadow:0 5px 18px rgba(35,42,80,.06)}
+.relationship-node h3{margin:0 0 6px;font-size:16px}.relationship-node .node-meta{color:#667085;font-size:12px;margin-bottom:10px}
+.relationship-cols{display:flex;flex-wrap:wrap;gap:6px}.relationship-pill{font-size:11px;padding:5px 8px;border-radius:999px;background:#f2f3ff}
+.relationship-edge{border-left:4px solid #5b5ce2}.relationship-edge strong{font-size:14px}.relationship-edge small{color:#667085}
+
+/* Step 82 — grounded Gemini explanation styling */
+.ai-explanation { margin: 10px 0 6px; padding: 12px 14px; border-left: 3px solid #7771f5; border-radius: 8px; background: rgba(111, 105, 245, .07); color: #34405e; line-height: 1.6; }
+.ai-next-step { margin: 6px 0 10px; padding: 10px 14px; border-radius: 8px; background: rgba(16, 185, 129, .07); color: #34405e; line-height: 1.55; }

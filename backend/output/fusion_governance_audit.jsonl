@@ -1,0 +1,2 @@
+{"timestamp": "2026-09-14T20:07:29.025530+00:00", "event": "approved_execution", "severity": "critical", "proposal_count": 2, "approve_risky_join": false}
+{"timestamp": "2026-09-14T20:07:36.983032+00:00", "event": "approved_execution", "severity": "critical", "proposal_count": 2, "approve_risky_join": true}

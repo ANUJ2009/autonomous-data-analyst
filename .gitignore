@@ -1,0 +1,83 @@
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python virtual environments
+venv/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Generated analysis outputs
+outputs/
+uploads/
+runs/
+logs/
+*.log
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Frontend dependencies
+node_modules/
+
+# IDE settings
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# API keys and credentials
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Backup files
+*.zip
+
+# Local datasets and generated results
+data/
+uploads/
+outputs/
+runs/
+logs/
+*.log
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Dependencies
+node_modules/
+
+# IDE and system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

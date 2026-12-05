@@ -1,0 +1,25 @@
+{
+  "dataset": "marketing",
+  "run_id": "step71_marketing",
+  "status": "completed",
+  "rows": 160,
+  "columns": 9,
+  "kpis": {
+    "revenue": 1544722.01,
+    "profit": null,
+    "orders": 160,
+    "margin_percent": null,
+    "cost": null,
+    "quantity": null,
+    "sources": {
+      "revenue": "revenue",
+      "cost": null,
+      "profit": null,
+      "orders": "distinct campaign_id",
+      "quantity": null
+    }
+  },
+  "health_score": 69.5,
+  "insights": 4,
+  "charts": 8
+}

@@ -1,0 +1,89 @@
+{
+  "step": 71,
+  "title": "Real-World Dataset Validation",
+  "modular_cases": [
+    {
+      "dataset": "ecommerce",
+      "rows": 180,
+      "columns": 10,
+      "modular_validation": true,
+      "quality_score": null,
+      "cleaning_suggestions": 3,
+      "elapsed_seconds": 0.105
+    },
+    {
+      "dataset": "finance",
+      "rows": 220,
+      "columns": 9,
+      "modular_validation": true,
+      "quality_score": null,
+      "cleaning_suggestions": 7,
+      "elapsed_seconds": 0.045
+    },
+    {
+      "dataset": "marketing",
+      "rows": 160,
+      "columns": 9,
+      "modular_validation": true,
+      "quality_score": null,
+      "cleaning_suggestions": 5,
+      "elapsed_seconds": 0.05
+    },
+    {
+      "dataset": "operations",
+      "rows": 200,
+      "columns": 8,
+      "modular_validation": true,
+      "quality_score": null,
+      "cleaning_suggestions": 3,
+      "elapsed_seconds": 0.043
+    },
+    {
+      "dataset": "messy_ecommerce",
+      "rows": 56,
+      "columns": 10,
+      "modular_validation": true,
+      "quality_score": null,
+      "cleaning_suggestions": 12,
+      "elapsed_seconds": 0.08
+    },
+    {
+      "dataset": "large_ecommerce_5k",
+      "rows": 5000,
+      "columns": 10,
+      "modular_validation": true,
+      "quality_score": null,
+      "cleaning_suggestions": 3,
+      "elapsed_seconds": 0.262
+    }
+  ],
+  "full_pipeline_cases": [
+    {
+      "dataset": "ecommerce",
+      "run_id": "step71_ecommerce",
+      "status": "completed",
+      "insights": 6,
+      "charts": 10,
+      "elapsed_seconds": 2.0
+    },
+    {
+      "dataset": "finance",
+      "run_id": "step71_finance",
+      "status": "completed",
+      "insights": 2,
+      "charts": 3,
+      "elapsed_seconds": 0.39
+    },
+    {
+      "dataset": "marketing",
+      "run_id": "step71_marketing",
+      "status": "completed",
+      "insights": 4,
+      "charts": 8,
+      "elapsed_seconds": 0.73
+    }
+  ],
+  "xlsx_ingestion": "PASS",
+  "messy_safety": "PASS",
+  "status": "PASS"
+}

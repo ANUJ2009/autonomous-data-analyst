@@ -1,0 +1,25 @@
+{
+  "dataset": "ecommerce",
+  "run_id": "step71_ecommerce",
+  "status": "completed",
+  "rows": 180,
+  "columns": 10,
+  "kpis": {
+    "revenue": 12361550.0,
+    "profit": 3672221.469999999,
+    "orders": 180,
+    "margin_percent": 29.70680432470037,
+    "cost": 8689328.530000001,
+    "quantity": 512.0,
+    "sources": {
+      "revenue": "revenue",
+      "cost": "cost",
+      "profit": "revenue - cost",
+      "orders": "distinct order_id",
+      "quantity": "quantity"
+    }
+  },
+  "health_score": 86.4,
+  "insights": 6,
+  "charts": 10
+}

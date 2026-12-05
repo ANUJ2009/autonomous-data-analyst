@@ -1,0 +1,11 @@
+order_id,order_date,customer_id,product,category,region,quantity,revenue,cost,discount
+1001,2026-01-05,C001,Laptop,Electronics,North,2,132000.0,90000,0.05
+1002,2026-01-07,C002,Phone,Electronics,South,3,99000.00000000001,72000,0.1
+1003,2026-01-10,C003,Chair,Furniture,East,5,27500.000000000004,15000,0.0
+1004,2026-01-15,C004,Laptop,Electronics,North,1,66000.0,45000,0.05
+1005,2026-01-20,C005,Desk,Furniture,West,2,33000.0,20000,0.1
+1006,2026-02-02,C006,Phone,Electronics,South,4,132000.0,96000,0.15
+1007,2026-02-08,C007,Chair,Furniture,East,3,16500.0,9000,0.0
+1008,2026-02-12,C008,Laptop,Electronics,North,2,132000.0,90000,0.2
+1009,2026-02-18,C009,Desk,Furniture,West,4,66000.0,40000,0.05
+1010,2026-02-22,C010,Phone,Electronics,South,2,66000.0,48000,0.1
